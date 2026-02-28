@@ -1,0 +1,281 @@
+import React, { useState } from 'react';
+import { Trophy, CheckCircle, XCircle, MessageCircle, User, Trash2, Heart, Award, ArrowRight, RotateCcw } from 'lucide-react';
+
+const App = () => {
+  const [currentStep, setCurrentStep] = useState('start');
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [score, setScore] = useState(0);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [selectedOption, setSelectedOption] = useState(null);
+
+  const questions = [
+    {
+      id: 1,
+      category: "공간의 예절",
+      question: "복도나 교실 바닥에 연필이나 물건이 떨어져 있다면?",
+      options: [
+        { text: "내 것이 아니니 그냥 지나간다.", isCorrect: false },
+        { text: "나와 친구의 안전을 위해 즉시 주워 주인에게 전해준다.", isCorrect: true }
+      ],
+      explanation: "물건이 떨어져 있으면 발에 걸려 넘어지는 등 사고가 날 수 있어요. 바로 줍는 것이 우리 모두의 안전을 지키는 길입니다!",
+      icon: <Trash2 className="w-8 h-8 text-blue-500" />
+    },
+    {
+      id: 2,
+      category: "소유의 예절",
+      question: "친구의 물건이 너무 예뻐서 한 번 만져보고 싶을 때?",
+      options: [
+        { text: "친한 친구니까 그냥 한 번 만져보고 돌려놓는다.", isCorrect: false },
+        { text: "아무리 친해도 반드시 허락을 구한 뒤 만진다.", isCorrect: true }
+      ],
+      explanation: "남의 물건을 허락 없이 만지는 것은 예의가 아니에요. 소중한 물건일수록 상대방의 의사를 먼저 물어봐야 합니다.",
+      icon: <User className="w-8 h-8 text-purple-500" />
+    },
+    {
+      id: 3,
+      category: "학습의 예절",
+      question: "소중한 내 물건을 잃어버리지 않기 위한 가장 확실한 방법은?",
+      options: [
+        { text: "무조건 이름을 쓴다.", isCorrect: true },
+        { text: "사물함 깊숙이 숨겨둔다.", isCorrect: false }
+      ],
+      explanation: "이름 없는 물건은 주인을 찾아줄 수 없어요! 분실 방지의 기본 중의 기본은 '이름 쓰기'입니다.",
+      icon: <Award className="w-8 h-8 text-yellow-500" />
+    },
+    {
+      id: 4,
+      category: "학습의 예절",
+      question: "값비싼 게임기나 고가의 귀중품, 학교에 가져와도 될까?",
+      options: [
+        { text: "친구들에게 자랑하고 싶으니 가져와도 된다.", isCorrect: false },
+        { text: "학교는 공부하는 곳! 분실 위험이 있는 고가품은 집에 둔다.", isCorrect: true }
+      ],
+      explanation: "학교는 함께 공부하는 공간입니다. 분실이나 파손 시 큰 갈등이 생길 수 있는 귀중품은 가져오지 않는 것이 상책!",
+      icon: <Trophy className="w-8 h-8 text-orange-500" />
+    },
+    {
+      id: 5,
+      category: "소통의 예절",
+      question: "선생님께 연락을 드릴 때 가장 올바른 첫 인사는?",
+      options: [
+        { text: "선생님 안녕하세요, 2-10 누구입니다.", isCorrect: true },
+        { text: "선생님, 저 궁금한 게 있어서 연락드렸어요.", isCorrect: false }
+      ],
+      explanation: "자신의 소속과 성함을 밝히고 인사하는 것은 온라인 소통의 기본 매너입니다. 선생님도 누군지 바로 알 수 있어 좋아요!",
+      icon: <MessageCircle className="w-8 h-8 text-green-500" />
+    },
+    {
+      id: 6,
+      category: "언어의 예절",
+      question: "친구에게 부탁을 하거나 도움을 받았을 때 꼭 해야 할 말은?",
+      options: [
+        { text: "쑥스러우니까 그냥 넘어간다.", isCorrect: false },
+        { text: "'도와줄 수 있니?', '빌려줘서 고마워!'라고 말한다.", isCorrect: true }
+      ],
+      explanation: "부탁과 감사는 아낄수록 손해예요. 따뜻한 말 한마디가 우리 반의 분위기를 바꿉니다.",
+      icon: <Heart className="w-8 h-8 text-red-500" />
+    },
+    {
+      id: 7,
+      category: "갈등의 예절",
+      question: "친구에 대한 불만이 생겼을 때 가장 올바른 대처는?",
+      options: [
+        { text: "다른 친구들에게 뒷담화를 하며 속을 푼다.", isCorrect: false },
+        { text: "당사자에게 정중히 말하거나 선생님께 도움을 요청한다.", isCorrect: true }
+      ],
+      explanation: "뒷말은 비겁하고 앞말은 당당해야 합니다. 건강한 관계를 위해 정면으로 소통하거나 선생님을 믿어주세요.",
+      icon: <User className="w-8 h-8 text-indigo-500" />
+    },
+    {
+      id: 8,
+      category: "청결의 예절",
+      question: "방금 쉬는 시간이 끝났다. 내 책상 주변에 쓰레기가 있다면?",
+      options: [
+        { text: "내가 버린 게 아니니 그냥 둔다.", isCorrect: false },
+        { text: "내가 버린 게 아니더라도 책임지고 치운다.", isCorrect: true }
+      ],
+      explanation: "내 주변의 깨끗함은 나의 인격입니다. '같이의 가치'를 실현하는 작은 행동이죠!",
+      icon: <Trash2 className="w-8 h-8 text-emerald-500" />
+    },
+    {
+      id: 9,
+      category: "인사의 예절",
+      question: "복도에서 우리 반 선생님이 아닌 다른 분을 만났을 때?",
+      options: [
+        { text: "누구보다 밝고 크게 인사한다.", isCorrect: true },
+        { text: "모르는 선생님이니까 고개를 숙이고 지나간다.", isCorrect: false }
+      ],
+      explanation: "2학년 10반의 품격은 인사에서 나옵니다. 모든 교직원분들께 예의를 갖추는 멋진 사람이 됩시다!",
+      icon: <Award className="w-8 h-8 text-pink-500" />
+    }
+  ];
+
+  const handleStart = () => {
+    setCurrentStep('quiz');
+    setCurrentQuestion(0);
+    setScore(0);
+    setShowFeedback(false);
+  };
+
+  const handleAnswer = (isCorrect, index) => {
+    if (showFeedback) return;
+    setSelectedOption(index);
+    setShowFeedback(true);
+    if (isCorrect) {
+      setScore(score + 1);
+    }
+  };
+
+  const handleNext = () => {
+    if (currentQuestion < questions.length - 1) {
+      setCurrentQuestion(currentQuestion + 1);
+      setShowFeedback(false);
+      setSelectedOption(null);
+    } else {
+      setCurrentStep('result');
+    }
+  };
+
+  const Progress = () => (
+    <div className="w-full h-2 bg-gray-200 rounded-full mb-6 overflow-hidden">
+      <div 
+        className="h-full bg-blue-500 transition-all duration-300"
+        style={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}
+      />
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-4 md:p-8 flex flex-col items-center justify-center font-sans text-slate-800">
+      <div className="w-full max-w-2xl bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
+        
+        {/* START SCREEN */}
+        {currentStep === 'start' && (
+          <div className="p-8 text-center">
+            <div className="w-24 h-24 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <span className="text-4xl">🍪</span>
+            </div>
+            <h1 className="text-3xl font-bold mb-4">이건 기본이잖아?</h1>
+            <p className="text-slate-600 mb-8 leading-relaxed text-lg">
+              2학년 10반의 품격을 결정하는 <br/> 
+              <span className="text-blue-600 font-semibold underline underline-offset-4 decoration-2">기본 상식 퀴즈</span>에 도전해보세요!
+            </p>
+            <button 
+              onClick={handleStart}
+              className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xl font-bold transition-transform active:scale-95 shadow-lg flex items-center justify-center gap-2"
+            >
+              퀴즈 시작하기 <ArrowRight className="w-6 h-6" />
+            </button>
+          </div>
+        )}
+
+        {/* QUIZ SCREEN */}
+        {currentStep === 'quiz' && (
+          <div className="p-8">
+            <div className="flex justify-between items-center mb-2">
+              <span className="px-4 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-bold">
+                {questions[currentQuestion].category}
+              </span>
+              <span className="text-slate-400 font-medium">
+                {currentQuestion + 1} / {questions.length}
+              </span>
+            </div>
+            <Progress />
+            
+            <div className="flex flex-col items-center mb-8">
+              <div className="mb-4">{questions[currentQuestion].icon}</div>
+              <h2 className="text-2xl font-bold text-center leading-tight">
+                {questions[currentQuestion].question}
+              </h2>
+            </div>
+
+            <div className="space-y-4">
+              {questions[currentQuestion].options.map((option, index) => (
+                <button
+                  key={index}
+                  onClick={() => handleAnswer(option.isCorrect, index)}
+                  disabled={showFeedback}
+                  className={`w-full p-5 rounded-2xl text-left transition-all flex items-center justify-between border-2 ${
+                    showFeedback
+                      ? option.isCorrect
+                        ? 'bg-green-50 border-green-500 text-green-700'
+                        : selectedOption === index
+                          ? 'bg-red-50 border-red-500 text-red-700'
+                          : 'bg-white border-slate-100 text-slate-300'
+                      : 'bg-white border-slate-200 hover:border-blue-400 hover:bg-blue-50 text-slate-700'
+                  }`}
+                >
+                  <span className="text-lg font-medium">{option.text}</span>
+                  {showFeedback && option.isCorrect && <CheckCircle className="w-6 h-6 text-green-500 shrink-0" />}
+                  {showFeedback && !option.isCorrect && selectedOption === index && <XCircle className="w-6 h-6 text-red-500 shrink-0" />}
+                </button>
+              ))}
+            </div>
+
+            {showFeedback && (
+              <div className="mt-8 animate-in fade-in slide-in-from-top-4 duration-300">
+                <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                  <h4 className="font-bold text-slate-800 mb-2 flex items-center gap-2">
+                    💡 담임샘의 한마디
+                  </h4>
+                  <p className="text-slate-600 leading-relaxed">
+                    {questions[currentQuestion].explanation}
+                  </p>
+                </div>
+                <button 
+                  onClick={handleNext}
+                  className="w-full mt-6 py-4 bg-slate-800 hover:bg-black text-white rounded-2xl font-bold transition-all shadow-md flex items-center justify-center gap-2"
+                >
+                  다음 문제로 <ArrowRight className="w-5 h-5" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* RESULT SCREEN */}
+        {currentStep === 'result' && (
+          <div className="p-10 text-center">
+            <div className="mb-6 relative inline-block">
+              <Trophy className="w-24 h-24 text-yellow-500 mx-auto" />
+              <div className="absolute -top-2 -right-2 bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold text-lg border-4 border-white">
+                🍪
+              </div>
+            </div>
+            <h2 className="text-3xl font-bold mb-2">테스트 완료!</h2>
+            <p className="text-slate-500 mb-6 text-lg">
+              여러분이 획득한 오늘의 기초 상식 쿠키
+            </p>
+            <div className="text-6xl font-black text-blue-600 mb-8 tracking-tight">
+              {score} <span className="text-3xl text-slate-400">/ {questions.length}</span>
+            </div>
+            
+            <div className="bg-blue-50 p-6 rounded-3xl mb-8 border border-blue-100">
+              <p className="text-blue-800 font-medium leading-relaxed">
+                {score === questions.length 
+                  ? "완벽합니다! 2-10반의 진정한 품격 리더군요. 쿠키를 받을 자격이 충분해요! 🍪" 
+                  : score >= 6 
+                    ? "훌륭해요! 대부분의 기본을 잘 알고 있군요. 우리 반의 기둥이 되어주세요!" 
+                    : "조금 더 노력이 필요해요! 기본을 지킬 때 우리 반은 더 행복해질 수 있습니다."}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              <button 
+                onClick={handleStart}
+                className="w-full py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-bold transition-all flex items-center justify-center gap-2"
+              >
+                <RotateCcw className="w-5 h-5" /> 다시 도전하기
+              </button>
+              <p className="text-xs text-slate-400 mt-4">
+                기본이 바로 선 사람이 가장 멋진 사람입니다. - 담임샘 -
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default App;
